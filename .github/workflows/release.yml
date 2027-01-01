@@ -1,5 +1,5 @@
 # Creates a GitHub release when the top version in CHANGELOG.md has none yet.
-# Deploying the site is separate, see deploy.yml.
+# A new full release is then deployed by deploy.yml.
 name: release
 
 permissions: read-all
@@ -29,3 +29,12 @@ jobs:
       prerelease: ${{ needs.detect.outputs.is-prerelease == 'true' }}
       release-notes: ${{ needs.detect.outputs.release-notes }}
       draft: false
+  deploy:
+    name: Deploy
+    needs: [detect, publish]
+    if: needs.detect.outputs.is-prerelease != 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

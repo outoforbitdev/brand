@@ -1,9 +1,9 @@
-# Builds the brand assets and deploys them to GitHub Pages.
+# Builds the brand assets from the latest release and deploys them to GitHub
+# Pages. Runs after release.yml publishes a release, daily, and on demand.
 name: Deploy
 
 on:
-  push:
-    branches: [main]
+  workflow_call:
   # GitHub disables scheduled workflows in public repos after 60 days without
   # repository activity. A push to main counts as activity. The README
   # documents the reminder.
@@ -31,7 +31,17 @@ jobs:
       contents: read
       pages: read
     steps:
+      # Never deploy unreleased changes. Prereleases are not "latest".
+      - name: Find latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.tag }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
