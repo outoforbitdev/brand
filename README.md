@@ -1,6 +1,8 @@
 # brand
 
 [![Test](https://github.com/outoforbitdev/brand/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/outoforbitdev/brand/actions/workflows/test.yml)
+[![Scorecard](https://github.com/outoforbitdev/brand/actions/workflows/scorecard.yml/badge.svg?branch=main)](https://github.com/outoforbitdev/brand/actions/workflows/scorecard.yml)
+[![Release](https://github.com/outoforbitdev/brand/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/outoforbitdev/brand/actions/workflows/release.yml)
 
 Shared brand assets (logos, icons, favicons) for the outoforbitdev organization.
 
@@ -54,14 +56,18 @@ GitHub Pages caches for roughly 10 minutes and allows no custom headers, so a se
 
 ## Development
 
-Requires the Node version in `.nvmrc`. Install dependencies with `npm ci`. Commands run through `just`.
+Requires the Node version in `.nvmrc`. Commands run through `just`. Run `just bootstrap` once to install dependencies and git hooks. It needs [pre-commit](https://pre-commit.com/). The hooks run `just lint` and require [Conventional Commits](https://www.conventionalcommits.org/) messages.
 
 | Command | What it does |
 | --- | --- |
+| `just bootstrap` | Installs dependencies and git hooks. |
+| `just install` | Installs dependencies with `npm ci`. |
 | `just build` | Builds everything into `dist/` and records new static checksums. |
 | `just build-check` | Same build in `--check` mode. Never writes `static-checksums.json`. CI runs the same build. |
 | `just test` | Runs the unit tests (`node --test`). |
 | `just lint` | Runs ESLint. |
+| `just lint-write` | Runs ESLint and fixes what it can. |
+| `just gate` | Runs `lint`, `test` and `build-check`. |
 
 `just build` forwards extra arguments to `node scripts/build.js`:
 
@@ -146,6 +152,10 @@ Pull requests, pushes to `main` and manual runs use the `test` workflow: `npm te
 ### Keeping the daily schedule alive
 
 GitHub disables scheduled workflows in public repositories after 60 days without repository activity. A push to `main` counts as activity. If the seasonal swap stops, re-enable the `Deploy` workflow under the Actions tab. A keepalive job was deliberately not added because it cannot work once the schedule is disabled.
+
+## Releases
+
+The `release` workflow creates a GitHub release when a push to `main` changes the top version in `CHANGELOG.md` to one that has no release yet. To release, add a new version heading with its notes above the previous one. Releases do not affect deployment.
 
 ## Setup (manual steps)
 

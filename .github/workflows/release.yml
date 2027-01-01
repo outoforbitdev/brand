@@ -1,0 +1,31 @@
+# Creates a GitHub release when the top version in CHANGELOG.md has none yet.
+# Deploying the site is separate, see deploy.yml.
+name: release
+
+permissions: read-all
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  detect:
+    name: Detect New Changelog Version
+    # Only release from main, even on manual dispatch.
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: outoforbitdev/reusable-workflows-library/.github/workflows/detect-new-changelog-version.yml@6c9c5256d48f047cfcbebe89f183cbcd520e1ca9 # v1.5.4
+  publish:
+    name: Publish Release
+    needs: detect
+    if: needs.detect.outputs.should-release == 'true'
+    permissions:
+      contents: write
+    uses: outoforbitdev/reusable-workflows-library/.github/workflows/publish-release.yml@6c9c5256d48f047cfcbebe89f183cbcd520e1ca9 # v1.5.4
+    with:
+      version: ${{ needs.detect.outputs.new-version }}
+      prerelease: ${{ needs.detect.outputs.is-prerelease == 'true' }}
+      release-notes: ${{ needs.detect.outputs.release-notes }}
+      draft: false

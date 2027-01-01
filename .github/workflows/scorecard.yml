@@ -1,0 +1,21 @@
+# Scores repository security with OSSF Scorecard via the shared org workflow.
+name: scorecard
+
+on:
+  branch_protection_rule:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 2 * * 1" # Weekly, Monday at 02:00 UTC (same as Dependabot).
+  workflow_dispatch:
+
+permissions: read-all
+
+jobs:
+  scorecard:
+    permissions:
+      # Upload results to code scanning.
+      security-events: write
+      # Publish results for the Scorecard badge.
+      id-token: write
+    uses: outoforbitdev/reusable-workflows-library/.github/workflows/scorecard.yml@6c9c5256d48f047cfcbebe89f183cbcd520e1ca9 # v1.5.4
