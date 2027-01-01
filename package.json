@@ -7,7 +7,7 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@eslint/js": "9.39.5",
+    "@eslint/js": "10.0.1",
     "@resvg/resvg-js": "2.6.2",
     "eslint": "9.39.5",
     "globals": "17.14.0",
