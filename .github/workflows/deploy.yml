@@ -39,7 +39,7 @@ jobs:
         run: |
           tag=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ steps.release.outputs.tag }}
       - uses: actions/setup-node@v7
